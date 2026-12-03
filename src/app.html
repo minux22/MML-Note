@@ -531,6 +531,9 @@ body.kbd-open{padding-bottom:calc(92px + var(--kbdh,150px) + env(safe-area-inset
 .bk::after{background:linear-gradient(#155446,#1d8f74); box-shadow:inset 0 -3px 0 var(--mint)}
 .wk.down::after,.bk.down::after{opacity:1}
 .wk.fade::after,.bk.fade::after{animation:kfade2 .7s ease-out}
+@keyframes pglow{0%,20%{background:#f5c542;border-color:#f5c542;color:#231a00;box-shadow:inset 0 0 6px rgba(255,255,255,.7)}100%{}}
+body{--amber0:var(--amber)}
+.pill.glow{animation:pglow 1.3s ease-in}
 @keyframes kfade2{0%{opacity:1}100%{opacity:0}}
 @keyframes kfade{0%{background:var(--mint); color:var(--mint-ink)}}
 .wk .kn,.wk .kl,.bk .kn,.bk .kl{position:relative; z-index:1}
@@ -932,6 +935,7 @@ input[type=range]::-moz-range-thumb{width:12px; height:22px; border-radius:3px; 
 .nxc.on{border-color:var(--mint); box-shadow:inset 0 0 0 1px var(--mint)}
 .nxh{display:flex; align-items:center; gap:8px; font-size:12.5px}
 .nxh .sp{flex:1}
+.nxch.now{box-shadow:inset 0 -6px 0 var(--amber0)}
 .nxh .pill{height:28px; padding:0 10px; font-size:12px}
 .nxcs{display:flex; flex-wrap:wrap; gap:4px}
 .nxch{flex:0 0 calc((100% - 12px)/4); border-radius:8px; background:var(--chord); color:var(--chord-ink); text-align:center; padding:4px 0; display:flex; flex-direction:column; line-height:1.15}
@@ -1321,7 +1325,7 @@ input[type=range]::-moz-range-thumb{width:12px; height:22px; border-radius:3px; 
       </div>
       <p class="note">Applies to every track. The melody follows it by the Auto-Velocity amount set in the Melody tab (0% = flat, 100% = full). The drums always follow it. Humanize only shuffles playback; exported MIDI keeps the values above.</p>
     </div>
-    <p class="note" style="text-align:center;font-size:10px;opacity:.6;margin:10px 0 2px">MML Note v0.10.0 · based on PhraseNote v0.33.0</p>
+    <p class="note" style="text-align:center;font-size:10px;opacity:.6;margin:10px 0 2px">MML Note v0.11.0 · based on PhraseNote v0.34.4</p>
   </div>
 </section>
 
@@ -2261,6 +2265,131 @@ const Core=(function(){
       comp:['alberti','waltz','arpud','arpup','hold'],drums:['ballad'],bass:[['aball','acoustic'],['root','acoustic']]}
   ];
   const GENRE_BY={};GENRES.forEach(function(g){GENRE_BY[g.id]=g;});
+  /* more standard progressions per genre, merged into GENRES below. [i v p c b] before a pattern = where it fits
+     (Intro/Outro, Verse, Pre-chorus, Chorus, Bridge); no tag = anywhere */
+  const GX={
+  pop:{
+   M:['I | V | vi | iii','vi | iii | IV | I','I | iii | vi | IV','IV | V | iii | vi','I | IV | vi | IV','I | ii | IV | V','I | I | IV | V','IV | vi | I | V','vi | I | IV | V','ii | V | I | IV','I | IV | ii | V','vi | ii | IV | V','I | iii | ii | V','IV | iii | ii | I','I | V/7 | vi | IV','I | I/3 | IV | V',
+    '[p]ii | IV | V | V','[p]IV | V | vi | V','[p]vi | IV | ii | V','[p]ii | iii | IV | V','[p]IV | IV | V | V','[b]vi | iii | IV | V','[b]iii | vi | ii | V','[b]vi | IV | V | V','[b]IV | iii | vi | V',
+    '[c]I | V | vi | IV','[c]IV | I | V | vi','[c]IV | V | iii | vi','[v]I | vi | IV | V','[v]I | iii | IV | I','[v]I | I | vi | IV','[i]I | IV | I | IV','[i]I | V | I | V','[i]IV | I | IV | I'],
+   m:['i | VII | VI | V','VI | VII | v | i','i | iv | VII | III','i | III | VI | VII','VI | VII | i | iv','i | VI | iv | V','i | iv | v | i','VI | III | i | VII','i | VII | III | VI','iv | VI | III | VII','i | i | VI | VII','i | III | iv | V','[p]VI | VII | V | V','[p]iv | VI | V | V','[c]VI | VII | i | i','[c]i | VII | VI | V','[b]iv | III | VII | i','[v]i | i | VI | VII','[i]i | VI | i | VI']},
+  hits:{
+   M:['I | vi | IV | V','I | vi | ii | V','I V | vi iii | IV I | IV V','I | V | vi | IV','I | bVII | IV | I','I | IV | I | V','I | iii | IV | V','vi | IV | I | V','I | vi | ii | V7','I | bIII | IV | I','I | IV | V | IV','I | III | IV | iv','I | V | IV | I','I | ii | iii | IV','I | I7 | IV | iv','IV | V | iii | vi','I | III7 | vi | IV','I | vi | IV | ii','I | bVI | bVII | I','vi | V | IV | iii','I | iii | vi | V','IV | I | V | vi','I | V/7 | vi | I/5','ii | V | I | vi','I | IV | iii | vi','I | V | vi | I','I | iii | IV | I','I | IV | I/5 | V','I | VI7 | ii | V7','I | bVII | IV | V','[c]I | V | vi | IV','[c]IV | I | V | vi','[p]ii | IV | V | V','[p]IV | V | V | V','[b]vi | IV | ii | V','[b]iii | vi | IV | V','[v]I | vi | IV | V','[v]I | I | IV | IV','[i]I | IV | I | IV','[i]I | V | I | V'],
+   m:['i | bVII | bVI | V','i | VI | III | VII','i | VII | VI | V','i | iv | V | i','i | VI | iv | V','i | III | VII | VI','VI | VII | i | i','i | iv | VII | III','i V | VII IV | VI III | iv V7','i | v | VI | VII','i | bVII | VI | bVII','i | VI | VII | i','iv | V | i | i','i | iv | i | V','[c]VI | VII | i | i','[p]iv | V | V | V','[b]VI | VII | V | V','[v]i | VII | VI | VII','[i]i | iv | i | iv']},
+  kpop:{
+   M:['vi | V | IV | iii','ii | V | I | vi','IV | V | vi | V','vi | IV | I | V','I | V | IV | vi','IV | I | V | vi','I | vi | IV | V','iii | IV | V | I','vi | iii | IV | V','ii | iii | IV | V','I | V/7 | vi | iii','IV | iii | ii | V','vi | IV | V | iii','I | iii | IV | V7','IV | V7 | iii7 | vi','IV | V7/4 | iii | vi','I | iii | vi | V','IV | V | iii | iii','vi | V | IV | V','IV | V | vi | I','I | V | vi | I/5','vi | ii | IV | V','IV | iii | vi | V','I | IV | vi | V','ii | V | iii | vi',
+    '[p]ii | iii | IV | V','[p]IV | V | V | V','[p]vi | IV | V | V','[p]IV | V | iii | vi','[c]IV | V | iii | vi','[c]vi | IV | I | V','[c]I | V | vi | IV','[b]vi | V | IV | V','[b]ii | V | iii | vi','[v]I | iii | IV | V','[v]IV | V | I | vi','[i]I | IV | I | IV','[i]IV | I | IV | I'],
+   m:['i | VII | VI | VII','VI | VII | i | i','i | VI | VII | i','i | III | VII | VI','i | iv | VII | III','VI | VII | V | i','i | VI | iv | V','iv | VII | III | VI','i | v | VI | VII','VI | V | i | i','[p]iv | VI | V | V','[p]VI | VII | V | V','[c]VI | VII | i | i','[c]i | VI | III | VII','[b]iv | v | VI | V','[v]i | i | VII | VI','[i]i | VI | i | VI']},
+  kballad:{
+   M:['I | V/7 | vi | iii','I | iii | vi | V','IV | I/3 | ii | V','I | I/3 | IV | V','vi | V/7 | IV | I','I | V | vi | I/5','IV | V/7 | vi | I/5','I | vi | ii | V','IV | iii | ii | V','I | IV/6 | ii | V','I V/7 | vi I/5 | IV I/3 | V','I | iii | IV | ii','IV | V/4 | iii vi | ii V','vi | iii | IV | V','I | I7 | IV | V','IV | V | iii | vi','I | V/7 | vi | vi/5','vi | IV | I/3 | V','IV | I/3 | vi | V','ii | V | iii | vi','I | iii | IV | I/5','IV | III7 | vi | V','I | VI7 | ii | V','I | bVII | IV | I',
+    '[p]ii | iii | IV | V','[p]IV | V | V | V','[p]vi | ii | IV | V','[c]IV | V | iii | vi','[c]I | V/7 | vi | I/5','[c]vi | IV | I | V','[b]vi | V | IV | V','[b]iii | vi | ii | V','[v]I | iii | IV | I','[v]I | vi | IV | V','[i]I | IV | I | IV','[i]I | I/3 | IV | I'],
+   m:['i | VI | III | VII','i | v | VI | III','VI | VII | i | i','i | VII | VI | V','i | iv | VI | V','iv | VII | III | VI','i | III | VI | VII','i | VII | VI | v','[p]iv | VI | V | V','[c]VI | VII | i | i','[c]VI | III | VII | i','[b]iv | V | VI | V','[v]i | III | VII | VI','[i]i | VI | i | VI']},
+  citypop:{
+   M:['IVmaj7 | III7 | vi7 | vi7','IVmaj7 | V7 | iii7 | vi7','IVmaj7 | V7/4 | iii7 | VI7','Imaj7 | VI7 | ii7 | V7','ii7 | V7 | iii7 | vi7','Imaj7 | iii7 | IVmaj7 | V7','Imaj7 | IVmaj7 | iii7 | vi7','IVmaj7 | iii7 | ii7 | Imaj7','IVmaj7 | III7 | vi7 | ii7 V7','Imaj7 | I7 | IVmaj7 | iv7','ii7 V7 | iii7 VI7 | ii7 V7 | Imaj7','Imaj7 | vi7 | IVmaj7 | V7','IVmaj7 | V7 | Imaj7 | vi7','iii7 | VI7 | ii7 | V7','Imaj7 | bVIImaj7 | IVmaj7 | Imaj7','vi7 | ii7 | V7 | iii7','IVmaj7 | iii7 | vi7 | V7','Imaj7 | IVmaj7 | bVIImaj7 | IIImaj7','ii7 | V7 | Imaj7 | VI7','IVmaj7 | Imaj7/3 | ii7 | V7','Imaj7 | iii7 | vi7 | IVmaj7','IVmaj7 | V7 | vi7 | vi7',
+    '[p]ii7 | iii7 | IVmaj7 | V7','[p]IVmaj7 | V7 | V7 | V7','[c]IVmaj7 | V7/4 | iii7 | vi7','[c]IVmaj7 | III7 | vi7 | I7','[b]vi7 | ii7 | V7 | Imaj7','[b]iii7 | VI7 | ii7 | V7','[v]Imaj7 | vi7 | ii7 | V7','[v]Imaj7 | IVmaj7 | iii7 | vi7','[i]Imaj7 | IVmaj7 | Imaj7 | IVmaj7'],
+   m:['i7 | iv7 | VII7 | IIImaj7','VImaj7 | v7 | i7 | IV7','iiø | V7 | i7 | VImaj7','i7 | VImaj7 | iiø | V7','i7 | iv7 | VImaj7 | V7','VImaj7 | VII7 | i7 | i7','iv7 | VII7 | IIImaj7 | VImaj7','i7 | VII7 | VImaj7 | V7','i7 | IIImaj7 | VImaj7 | iiø V7','[c]VImaj7 | VII7 | i7 | i7','[p]iv7 | VImaj7 | V7 | V7','[b]iv7 | v7 | VImaj7 | V7','[v]i7 | iv7 | i7 | V7','[i]i7 | VImaj7 | i7 | VImaj7']},
+  rock:{
+   M:['I | IV | I | V','I | V | vi | IV','I | bVII | IV | I','I | IV | bVII | I','I | bVII | IV | V','vi | V | IV | I','I | iii | IV | V','I | IV | V | V','I | I | IV | V','I | V | IV | I','vi | IV | I | V','I | bVII | bVI | V','IV | I | V | V','I | IV | I | bVII','I | IV | V | IV','I | bIII | bVII | IV','I | II | IV | I','I | bVI | IV | V','I | I | bVII | IV','I | V | bVII | IV','vi | bVII | I | V','I | iii | vi | IV','I | IV | ii | V','I | II7 | IV | V','I | bVII | I | IV',
+    '[p]IV | IV | V | V','[p]vi | IV | V | V','[p]bVII | IV | V | V','[c]I | V | IV | IV','[c]IV | I | V | V','[c]I | bVII | IV | I','[b]vi | IV | V | V','[b]bVI | bVII | I | I','[b]IV | bVII | I | V','[v]I | I | IV | IV','[v]I | IV | I | I','[i]I | I | IV | I','[i]I | bVII | I | bVII'],
+   m:['i | VII | VI | VII','i | VI | VII | i','i | iv | VII | III','i | VI | III | VII','i | III | iv | VI','i | VII | iv | i','i | bII | VII | i','i | VII | VI | V','i | iv | v | i','i | VI | iv | V','i | III | VII | iv','i | v | VI | VII','VI | VII | i | i','iv | VII | i | i','i | VI | VII | v','[p]VI | VII | V | V','[p]iv | VI | V | V','[c]VI | VII | i | i','[c]i | VII | VI | VII','[b]VI | VII | III | V','[b]iv | VI | V | V','[v]i | i | VII | VII','[i]i | i | VII | VII']},
+  punk:{
+   M:['I | V | vi | IV','I | IV | V | IV','vi | IV | I | V','I | V | IV | V','I | IV | I | V','I | vi | IV | V','I | IV | V | V','I | V | IV | IV','IV | I | V | vi','vi | V | IV | V','I | bVII | IV | I','I | IV | I | IV','I | V | vi | iii','IV | V | I | I','I | iii | IV | V','I | IV | bVII | IV','vi | IV | V | I','I | V | IV | I','I | bVI | bVII | I','ii | IV | I | V','vi | vi | IV | V','I | IV | vi | V','[c]I | V | vi | IV','[c]IV | I | V | vi','[p]vi | IV | V | V','[p]IV | IV | V | V','[v]I | I | IV | V','[b]vi | IV | I | V','[i]I | IV | I | IV'],
+   m:['i | VI | III | VII','i | VII | VI | VII','i | VII | VI | V','i | iv | VI | V','i | iv | VII | III','VI | VII | i | i','i | III | VII | VI','i | VI | VII | i','i | v | VI | VII','iv | i | V | i','[c]VI | VII | i | i','[p]VI | VII | V | V','[v]i | i | VII | VII','[b]iv | VI | V | V']},
+  metal:{
+   M:['I | bVII | bVI | bVII','I | bIII | IV | I','I | bVI | bVII | I','I | bIII | bVII | IV','I | IV | bVII | I','I | bVII | IV | V','I | bII | bVII | I','I | V | bVII | IV','I | bVI | IV | V','I | I | bVII | bVI','bVI | bVII | I | I','I | IV | bVI | bVII','I | bVII | I | V','I | iv | bVII | I','[c]bVI | bVII | I | I','[p]bVI | bVII | V | V','[b]bIII | bVII | IV | V','[i]I | I | bVII | bVII'],
+   m:['i | VI | VII | i','i | bII | i | VII','i | iv | v | i','i | VI | iv | V','i | i | VI | VII','i | bII | VII | i','i | VII | VI | VII','i | VI | III | VII','i | III | VII | VI','i | bII | iv | V','i | v | VI | VII','i | VII | VI | V','i | VI | VII | v','i | i | bII | i','i | iv | i | bII','i | bV | iv | i','i | bII | III | VII','i | III | iv | v','VI | VII | i | i','[c]VI | VII | i | i','[p]VI | VII | V | V','[b]bII | VII | VI | V','[v]i | i | VII | VII','[i]i | i | bII | bII']},
+  blues:{
+   M:['I7 | I7 | I7 | I7','I7 | IV7 | I7 | I7','IV7 | IV7 | I7 | I7','IV7 | IV7 | I7 | VI7','V7 | IV7 | I7 VI7 | ii7 V7','I7 IV7 | I7 | IV7 | I7','IV7 | #ivo7 | I7 V7 | I7','I7 | IV7 | I7 | VI7','I7 | IV7 | #ivo7 | I7','V7 | V7 | I7 | I7','V7 | IV7 | I7 | I7','I7 | IV7 | I7 VI7 | ii7 V7','IV7 | IV7 | I7 | V7','I7 | I7 | IV7 | I7','IV7 | IV7 | I7 I7/3 | VI7','V7 | IV7 | I7 IV7 | I7 V7','ii7 | V7 | I7 | VI7','I7 | IV7 | I7 | bVII7','[v]I7 | I7 | IV7 | I7','[p]IV7 | IV7 | V7 | V7','[b]IV7 | IV7 | I7 | V7','[i]I7 | IV7 | I7 | I7'],
+   m:['i7 | iv7 | i7 | i7','iv7 | iv7 | i7 | i7','VI7 | V7 | i7 | V7','i7 | i7 | i7 | i7','i7 | iv7 | i7 | VI7','V7 | iv7 | i7 | V7','iv7 | iv7 | i7 | VI7','VI7 | V7 | i7 i7 | V7','i7 | iv7 | i7 | V7','iiø | V7 | i7 | VI7 V7','i7 IV7 | i7 | iv7 | i7','[v]i7 | i7 | iv7 | i7','[p]iv7 | iv7 | V7 | V7','[i]i7 | iv7 | i7 | i7']},
+  rnb:{
+   M:['ii7 | V7 | Imaj7 | vi7','Imaj7 | iii7 | IVmaj7 | V7','vi7 | ii7 | IVmaj7 | V7','IVmaj7 | iii7 | ii7 | Imaj7','Imaj7 | IVmaj7 | iii7 | vi7','ii7 | iii7 | IVmaj7 | V7','Imaj7 | vi7 | ii7 | V7','IVmaj7 | V7 | iii7 | vi7','IVmaj7 | iii7 | vi7 | V7','Imaj7 | iii7 | vi7 | IVmaj7','ii7 | V7 | iii7 | vi7','Imaj7 | IVmaj7 | ii7 | V7','Imaj7 | VII7 | vi7 | V7','vi7 | IVmaj7 | Imaj7 | V7','IVmaj7 | Imaj7 | IVmaj7 | V7','Imaj7 | bIIImaj7 | IVmaj7 | Imaj7','IVmaj7 | V7/4 | iii7 | vi7','Imaj7 | VI7 | ii7 | V7','iii7 | VI7 | ii7 | V7','IVmaj7 | iii7 | VI7 | ii7','Imaj7 | iii7 | ii7 | V7','ii7 | bIImaj7 | Imaj7 | IVmaj7','Imaj7 | IVmaj7 | bVIImaj7 | IVmaj7','IVmaj7 | iii7 | ii7 | V7',
+    '[p]ii7 | iii7 | IVmaj7 | V7','[p]IVmaj7 | V7 | V7 | V7','[c]IVmaj7 | iii7 | ii7 | Imaj7','[c]vi7 | ii7 | IVmaj7 | V7','[b]iii7 | vi7 | ii7 | V7','[v]Imaj7 | iii7 | IVmaj7 | V7','[v]Imaj7 | vi7 | ii7 | V7','[i]Imaj7 | IVmaj7 | Imaj7 | IVmaj7'],
+   m:['i7 | iv7 | VImaj7 | v7','i7 | VImaj7 | iv7 | v7','iv7 | v7 | i7 | i7','VImaj7 | v7 | i7 | IV7','i7 | IIImaj7 | VImaj7 | VII7','i7 | iv7 | VII7 | IIImaj7','VImaj7 | VII7 | i7 | v7','i7 | v7 | VImaj7 | iv7','iiø | V7 | i7 | VImaj7','i7 | VII7 | VImaj7 | V7','[c]VImaj7 | VII7 | i7 | i7','[p]iv7 | VImaj7 | V7 | V7','[b]iv7 | v7 | VImaj7 | V7','[v]i7 | i7 | iv7 | iv7','[i]i7 | VImaj7 | i7 | VImaj7']},
+  neosoul:{
+   M:['IVmaj7 | iii7 | ii7 | Imaj7','ii7 | V7 | iii7 | vi7','Imaj7 | IV7 | iii7 VI7 | ii7 V7','IVmaj7 | V7/4 | iii7 | VI7','ii7 | bIImaj7 | Imaj7 | Imaj7','Imaj7 | iii7 | IVmaj7 | iv7','Imaj7 | bVIImaj7 | IVmaj7 | Imaj7','ii7 | V7 | Imaj7 | IVmaj7','Imaj7 | VI7 | ii7 | V7','IVmaj7 | iii7 | vi7 | ii7','Imaj7 | IVmaj7 | bVIImaj7 | IVmaj7','ii7 | iii7 | IVmaj7 | iv7','iii7 | bIIImaj7 | ii7 | V7','IVmaj7 | bVIImaj7 | iii7 | VI7','Imaj7 | I7 | IVmaj7 | iv7','vi7 | ii7 | iii7 | IVmaj7','ii7 | V7 | bIImaj7 | Imaj7','Imaj7 | iii7 | vi7 | ii7','IVmaj7 | iii7 | bIIImaj7 | ii7','ii7 | ii7 | iii7 | IVmaj7','Imaj7 | VII7 | vi7 | IVmaj7','IVmaj7 | Imaj7 | ii7 | V7','Imaj7 | bIIImaj7 | bVImaj7 | V7',
+    '[c]IVmaj7 | iii7 | ii7 | Imaj7','[c]ii7 | iii7 | IVmaj7 | V7','[p]ii7 | V7 | V7 | V7','[b]iii7 | VI7 | ii7 | V7','[v]Imaj7 | IV7 | Imaj7 | IV7','[i]Imaj7 | IVmaj7 | Imaj7 | IVmaj7'],
+   m:['i7 | IV7 | i7 | IV7','i7 | IV7 | VImaj7 | v7','iv7 | v7 | VImaj7 | VII7','i7 | iv7 | VII7 | IIImaj7','i7 | VImaj7 | iv7 | VII7','VImaj7 | VII7 | i7 | iv7','i7 | bIImaj7 | i7 | VII7','iv7 | VII7 | IIImaj7 | VImaj7','i7 | v7 | iv7 | VII7','i7 | IIImaj7 | VImaj7 | iv7','[c]VImaj7 | VII7 | i7 | i7','[p]iv7 | VII7 | V7 | V7','[v]i7 | i7 | IV7 | IV7','[i]i7 | iv7 | i7 | iv7']},
+  gospel:{
+   M:['I | IV #ivo7 | I/5 vi | ii7 V7','I I7 | IV iv | I/5 VI7 | ii7 V7','IV | V/4 | iii7 VI7 | ii7 V7','I | iii7 VI7 | ii7 V7 | I','IV | #ivo7 | I/5 | V7','I | I7 | IV | iv','I | IV | I/5 | V7','I IV | I/5 vi | ii7 | V7','I | vi | ii7 | V7','IV | I/5 | ii7 | V7','I | iii7 | IV | V7','I | V/7 | vi | IV','I | I/3 | IV | V','IV | iv | I/5 | V7','I VI7 | ii7 V7 | iii7 VI7 | ii7 V7','I | IV | V7 | I','I | VI7 | ii7 | V7','IV | V | iii7 | vi','I | bVII | IV | I','IV | #ivo7 | V/4 | I','I | iii | IV | #ivo7','I | IV | ii7 | V7','vi | IV | I/5 | V','I I7 | IV #ivo7 | I/5 VI7 | ii7 V7',
+    '[p]ii7 | iii7 | IV | V7','[p]IV | #ivo7 | V | V7','[c]IV | V/4 | iii7 VI7 | ii7 V7','[c]I | IV #ivo7 | I/5 vi | ii7 V7','[b]vi | ii7 | iii7 | VI7','[v]I | IV | I/5 | V','[i]I | IV | I | IV'],
+   m:['i | iv7 | VII7 | IIImaj7','iv7 | V7 | i | i','i | iv | i/5 | V7','i | VI | iv | V7','iiø V7 | i | iv7 | V7','i | iv7 | V7 | i','VI | VII | i | i V7','i | III | iv | V7','[c]VI | VII | i | i','[p]iv | V7 | V7 | V7','[b]iv7 | VII7 | IIImaj7 | VImaj7','[v]i | iv | i | V7','[i]i | iv | i | iv']},
+  funk:{
+   M:['I7 | I7 | IV7 | IV7','I7 | IV7 | I7 | IV7','ii7 | V7 | ii7 | V7','I7 | bVII | IV | I7','I7 | I7 | I7 | IV7','I7 | I7 | I7 | I7','I7 | IV7 | I7 | V7','ii7 | ii7 | V7 | V7','I7 | bVII7 | IV7 | I7','IV7 | IV7 | I7 | I7','I7 | VI7 | ii7 | V7','Imaj7 | IV7 | Imaj7 | IV7','I7 | iii7 | IV7 | iv7','vi7 | vi7 | ii7 | V7','I7 | bIII7 | IV7 | I7','I7 | IV7 | bVII7 | IV7','ii7 | V7 | Imaj7 | Imaj7','IV7 | V7 | I7 | I7','I7 | #ivo7 | IV7 | V7','I7 | IV7 | I7 | bVII7','iii7 | VI7 | ii7 | V7','I7 | ii7 | IV7 | V7',
+    '[p]IV7 | IV7 | V7 | V7','[c]I7 | IV7 | I7 | IV7','[c]IV7 | IV7 | I7 | I7','[b]ii7 | V7 | iii7 | VI7','[v]I7 | I7 | I7 | IV7','[i]I7 | I7 | I7 | I7'],
+   m:['i7 | IV7 | i7 | IV7','i7 | i7 | i7 | IV7','i7 | iv7 | i7 | VII7','i7 | i7 | iv7 | iv7','i7 | IV7 | VII7 | IV7','i7 | VII7 | VI7 | V7','i7 | bIII7 | IV7 | i7','iv7 | iv7 | i7 | i7','i7 | VI7 | VII7 | i7','i7 | iv7 | VII7 | IIImaj7','[c]i7 | IV7 | i7 | IV7','[p]iv7 | iv7 | V7 | V7','[v]i7 | i7 | i7 | i7','[b]VI7 | V7 | i7 | i7','[i]i7 | i7 | i7 | i7']},
+  hiphop:{
+   M:['Imaj7 | IVmaj7 | Imaj7 | IVmaj7','vi7 | V | vi7 | V','ii7 | V7 | ii7 | V7','IVmaj7 | iii7 | vi7 | vi7','vi7 | IVmaj7 | Imaj7 | V','Imaj7 | vi7 | IVmaj7 | V','vi7 | ii7 | V7 | Imaj7','IVmaj7 | V7 | iii7 | vi7','Imaj7 | iii7 | vi7 | IVmaj7','ii7 | ii7 | IVmaj7 | IVmaj7','vi7 | vi7 | IVmaj7 | IVmaj7','Imaj7 | Imaj7 | IVmaj7 | IVmaj7','vi7 | IVmaj7 | V | V','Imaj7 | bVIImaj7 | vi7 | IVmaj7','ii7 | IV | iii7 | vi7','vi7 | V7 | IVmaj7 | Imaj7','iii7 | vi7 | ii7 | V7','Imaj7 | II7 | vi7 | IVmaj7','IVmaj7 | IVmaj7 | Imaj7 | V','vi | IV | I | V','I | vi | IV | V','vi7 | iii7 | IVmaj7 | V',
+    '[c]vi7 | IVmaj7 | Imaj7 | V','[p]IVmaj7 | V | V | V','[b]ii7 | V7 | iii7 | vi7','[v]vi7 | vi7 | V | V','[i]Imaj7 | Imaj7 | IVmaj7 | IVmaj7'],
+   m:['i | i | iv | iv','i7 | VImaj7 | i7 | VImaj7','i | VII | VI | VII','i | iv | i | V','i7 | iv7 | i7 | v7','i | VI | i | VI','i | i | VI | VI','i7 | i7 | VImaj7 | VII','i | VII | VI | V','i7 | VImaj7 | iv7 | V7','i | III | VI | VII','i | iv | VII | VI','VI | VII | i | i','i | i | VII | VII','i7 | bII | i7 | VII','i | VI | VII | VII','[c]VI | VII | i | i','[p]iv | VI | V | V','[b]iv | v | VI | V','[v]i | i | i | VII','[i]i | i | VI | VI']},
+  lofi:{
+   M:['ii7 | V7 | Imaj7 | vi7','IVmaj7 | iii7 | ii7 | Imaj7','Imaj7 | vi7 | ii7 | V7','IVmaj7 | V7 | iii7 | vi7','Imaj7 | IVmaj7 | iii7 | VI7','Imaj7 | iii7 | IVmaj7 | iv7','ii7 | V7 | iii7 | vi7','Imaj7 | iii7 | vi7 | IVmaj7','IVmaj7 | iii7 | vi7 | V7','Imaj7 | bVIImaj7 | IVmaj7 | Imaj7','vi7 | ii7 | V7 | Imaj7','Imaj7 | VI7 | ii7 | V7','IVmaj7 | Imaj7 | iii7 | vi7','Imaj7 | IVmaj7 | ii7 | V7','ii7 | bIImaj7 | Imaj7 | VI7','iii7 | VI7 | ii7 | V7','Imaj7 | ii7 | iii7 | IVmaj7','IVmaj7 | V7 | Imaj7 | vi7','Imaj7 | I7 | IVmaj7 | iv7','vi7 | IVmaj7 | Imaj7 | V7','Imaj7 | IVmaj7 | Imaj7 | IVmaj7','ii7 | V7 | Imaj7 | IVmaj7',
+    '[c]IVmaj7 | iii7 | ii7 | Imaj7','[p]ii7 | iii7 | IVmaj7 | V7','[b]iii7 | VI7 | ii7 | V7','[v]Imaj7 | vi7 | IVmaj7 | V7','[v]Imaj7 | IVmaj7 | Imaj7 | IVmaj7','[i]Imaj7 | vi7 | Imaj7 | vi7'],
+   m:['i7 | iv7 | VImaj7 | V7','iv7 | v7 | i7 | i7','VImaj7 | v7 | i7 | iv7','i7 | VImaj7 | iv7 | V7','i7 | IIImaj7 | VImaj7 | VII7','iiø | V7 | i7 | VImaj7','i7 | VII7 | VImaj7 | V7','i7 | v7 | VImaj7 | iv7','i7 | iv7 | i7 | v7','[c]VImaj7 | VII7 | i7 | i7','[p]iv7 | VImaj7 | V7 | V7','[b]iv7 | VII7 | IIImaj7 | VImaj7','[v]i7 | i7 | iv7 | iv7','[i]i7 | VImaj7 | i7 | VImaj7']},
+  trap:{
+   M:['vi | IV | I | V','I | iii | vi | IV','vi | V | IV | V','vi | vi | IV | IV','I | V | vi | IV','vi | IV | V | I','I | IV | vi | V','vi | iii | IV | V','vi | I | V | IV','I | I | vi | IV','vi | vi | V | V','IV | V | vi | vi','vi | IV | I | I','vi | V | IV | I','I | vi | iii | IV','vi | ii | IV | V','[c]vi | IV | I | V','[p]IV | IV | V | V','[b]ii | V | iii | vi','[v]vi | vi | vi | vi','[i]vi | vi | IV | IV'],
+   m:['i | VI | i | VI','i | iv | VI | V','i | i | VI | VII','i | III | VII | VI','i | bII | i | bII','i | VI | III | VII','iv | VI | i | i','i | i | iv | iv','i | VII | VI | VII','i | i | i | VI','i | VI | VII | VII','i | III | VI | VII','i | bII | VII | VI','VI | VII | i | i','i | v | VI | VII','i | VI | iv | V','i | i | bII | bII','[c]VI | VII | i | i','[p]iv | iv | V | V','[b]iv | v | VI | V','[v]i | i | i | i','[i]i | i | VI | VI']},
+  house:{
+   M:['ii7 | V7 | Imaj7 | IVmaj7','Imaj7 | vi7 | ii7 | V7','IVmaj7 | V7 | iii7 | vi7','vi7 | IVmaj7 | Imaj7 | V','Imaj7 | IVmaj7 | vi7 | V','ii7 | V7 | iii7 | vi7','vi7 | V | IVmaj7 | Imaj7','Imaj7 | iii7 | IVmaj7 | V','IVmaj7 | Imaj7 | V | vi7','ii7 | IVmaj7 | Imaj7 | V','vi7 | ii7 | IVmaj7 | V','Imaj7 | IVmaj7 | Imaj7 | V','Imaj7 | iii7 | vi7 | IVmaj7','vi7 | IVmaj7 | V | V','IVmaj7 | IVmaj7 | Imaj7 | Imaj7','ii7 | ii7 | V7 | V7','Imaj7 | VI7 | ii7 | V7','vi | IV | I | V','I | V | vi | IV','Imaj7 | bVIImaj7 | IVmaj7 | Imaj7',
+    '[c]vi7 | IVmaj7 | Imaj7 | V','[c]IVmaj7 | V7 | iii7 | vi7','[p]ii7 | IVmaj7 | V | V','[b]iii7 | vi7 | ii7 | V7','[v]Imaj7 | Imaj7 | IVmaj7 | IVmaj7','[i]Imaj7 | IVmaj7 | Imaj7 | IVmaj7'],
+   m:['i7 | iv7 | i7 | iv7','i7 | VImaj7 | iv7 | v7','i7 | i7 | VImaj7 | VII7','iv7 | v7 | i7 | VImaj7','i7 | VII7 | VImaj7 | V7','i7 | iv7 | VII7 | IIImaj7','i7 | i7 | iv7 | iv7','VImaj7 | VII7 | i7 | i7','i7 | v7 | VImaj7 | VII7','i7 | IIImaj7 | VImaj7 | VII7','[c]VImaj7 | VII7 | i7 | i7','[p]iv7 | VImaj7 | V7 | V7','[b]iv7 | v7 | VImaj7 | V7','[v]i7 | i7 | i7 | i7','[i]i7 | i7 | VImaj7 | VImaj7']},
+  trance:{
+   M:['vi | IV | I | V','IV | V | vi | vi','I | V | vi | IV','vi | V | IV | V','IV | V | vi | I','vi | IV | V | V','I | IV | vi | V','vi | IV | I | I','IV | I | V | vi','vi | iii | IV | V','I | V | IV | V','IV | IV | V | V','vi | I | V | IV','vi | vi | IV | V','I | iii | vi | IV','IV | V | iii | vi','vi | V | I | IV','vi | IV | V | I','[c]vi | IV | I | V','[c]IV | V | vi | vi','[p]IV | V | V | V','[b]ii | V | iii | vi','[v]vi | vi | IV | IV','[i]vi | vi | vi | vi'],
+   m:['i | VI | III | VII','VI | VII | i | i','i | VII | VI | VII','VI | III | VII | i','i | iv | VI | VII','i | VI | VII | i','i | VII | VI | V','i | III | VII | VI','VI | VII | III | iv','i | v | VI | VII','i | VI | iv | V','iv | VI | VII | i','i | i | VI | VII','[c]VI | VII | i | i','[p]iv | VI | V | V','[b]iv | v | VI | V','[v]i | i | VII | VII','[i]i | i | i | i']},
+  futurebass:{
+   M:['IVmaj7 | V7 | iii7 | vi7','vi7 | IVmaj7 | Imaj7 | V','IVmaj7 | Imaj7 | V | vi7','ii7 | IVmaj7 | V | vi7','Imaj7 | V | vi7 | IVmaj7','vi7 | V | IVmaj7 | Imaj7','Imaj7 | iii7 | IVmaj7 | V','IVmaj7 | V | vi7 | vi7','Imaj7 | vi7 | IVmaj7 | V','vi7 | IVmaj7 | V | iii7','IVmaj7 | iii7 | vi7 | V','Imaj7 | IVmaj7 | vi7 | V','vi7 | ii7 | IVmaj7 | V','IVmaj7 | Imaj7 | iii7 | vi7','Imaj7 | bVIImaj7 | IVmaj7 | V','IVmaj7 | V7 | Imaj7 | vi7','ii7 | V7 | iii7 | vi7','vi7 | IVmaj7 | Imaj7 | IVmaj7','Imaj7 | V | vi7 | IVmaj7','IVmaj7 | IVmaj7 | V | V',
+    '[c]IVmaj7 | Imaj7 | V | vi7','[c]vi7 | IVmaj7 | Imaj7 | V','[p]ii7 | IVmaj7 | V | V','[b]iii7 | vi7 | ii7 | V','[v]Imaj7 | Imaj7 | IVmaj7 | IVmaj7','[i]Imaj7 | IVmaj7 | Imaj7 | IVmaj7'],
+   m:['VImaj7 | VII | i7 | i7','i7 | VImaj7 | III | VII','iv7 | VImaj7 | i7 | v7','i7 | VII | VImaj7 | V','VImaj7 | III | VII | i7','i7 | iv7 | VImaj7 | VII','VImaj7 | VII | III | i7','i7 | IIImaj7 | VImaj7 | VII','iv7 | v7 | VImaj7 | VII','[c]VImaj7 | VII | i7 | i7','[p]iv7 | VImaj7 | V | V','[b]iv7 | VII | III | VImaj7','[v]i7 | i7 | VImaj7 | VImaj7','[i]i7 | VImaj7 | i7 | VImaj7']},
+  latin:{
+   M:['vi | IV | I | V','I | V | vi | IV','vi | V | IV | V','I | IV | V | IV','vi | IV | V | V','I | vi | IV | V','IV | V | vi | vi','vi | IV | I | I','I | V | IV | V','vi | vi | IV | V','I | IV | vi | V','vi | iii | IV | V','I | iii | IV | V','IV | I | V | vi','I | V | vi | iii','ii | V | I | vi','vi | V | I | IV','I | bVII | IV | I','vi | IV | I | bVII','I | IV | I | V','[c]vi | IV | I | V','[p]IV | IV | V | V','[b]ii | V | iii | vi','[v]vi | vi | IV | IV','[i]vi | vi | vi | vi'],
+   m:['i | VI | III | VII','i | iv | VII | III','VI | VII | i | i','i | VII | VI | V','i | iv | V | i','i | VI | VII | V','i | VII | VI | VII','i | iv | i | V','i | III | VII | VI','i | VI | iv | V','iv | V | i | i','i | iv | VII | VI','VI | V | i | i','i | VI | III | VII','[c]VI | VII | i | i','[p]iv | V | V | V','[b]iv | v | VI | V','[v]i | i | iv | iv','[i]i | i | i | i']},
+  afro:{
+   M:['IVmaj7 | V | iii7 | vi7','ii7 | IV | I | I','I | vi7 | IVmaj7 | V','vi7 | IVmaj7 | Imaj7 | V','I | IV | V | IV','I | IV | I | V','vi7 | V | IVmaj7 | Imaj7','Imaj7 | iii7 | IVmaj7 | V','I | V | vi | IV','IV | I | V | vi','I | vi | IV | V','ii7 | V7 | Imaj7 | IVmaj7','I | IV | vi | V','IVmaj7 | Imaj7 | vi7 | V','vi7 | ii7 | V | I','Imaj7 | IVmaj7 | V | V','I | iii7 | IV | V','vi | IV | I | V','IV | V | iii | vi','I | I | IV | V','Imaj7 | vi7 | ii7 | V7','ii7 | IV | V | I','[c]IVmaj7 | V | iii7 | vi7','[c]vi7 | IVmaj7 | Imaj7 | V','[p]ii7 | IV | V | V','[b]iii7 | vi7 | ii7 | V','[v]I | I | IV | IV','[i]I | IV | I | IV'],
+   m:['i7 | iv7 | VImaj7 | VII','iv7 | v7 | i7 | i7','i7 | VImaj7 | VII | i7','i | iv | VII | III','i7 | v7 | VImaj7 | iv7','VI | VII | i | i','i | VII | VI | VII','i7 | iv7 | i7 | v7','i | VI | III | VII','i7 | VII | VImaj7 | V7','[c]VImaj7 | VII | i7 | i7','[p]iv7 | v7 | V | V','[b]iv7 | VII | III | VImaj7','[v]i7 | i7 | iv7 | iv7','[i]i7 | i7 | VImaj7 | VImaj7']},
+  jazz:{
+   M:['ii7 | V7 | Imaj7 | VI7','Imaj7 VI7 | ii7 V7 | iii7 VI7 | ii7 V7','iii7 | VI7 | ii7 | V7','Imaj7 | I7 | IVmaj7 | iv7','Imaj7 | vi7 | ii7 | V7','ii7 | V7 | iii7 VI7 | ii7 V7','IVmaj7 | #ivø VII7 | iii7 VI7 | ii7 V7','ii7 V7 | Imaj7 | ii7 V7 | Imaj7','Imaj7 | iii7 VI7 | ii7 | V7','Imaj7 | bIIImaj7 | IVmaj7 | V7','Imaj7 | VI7 | ii7 | V7','ii7 | V7 | Imaj7 | IVmaj7','IVmaj7 | iv7 | iii7 | VI7','Imaj7 | II7 | ii7 | V7','Imaj7 vi7 | ii7 V7 | iii7 vi7 | ii7 V7','Imaj7 | IVmaj7 | iii7 | VI7','iii7 VI7 | ii7 V7 | iii7 VI7 | ii7 V7','ii7 | V7 | Imaj7 | bVIImaj7','Imaj7 | #ivø | iii7 | VI7','ii7 | bII7 | Imaj7 | VI7','Imaj7 | IVmaj7 | iii7 VI7 | ii7 V7','vi7 | II7 | ii7 | V7','Imaj7 | iii7 | vi7 | ii7 V7','IVmaj7 | V7 | iii7 | VI7','ii7 | ii7 | V7 | V7','Imaj7 | VII7 | vi7 | VI7','ii7 V7 | iii7 VI7 | ii7 V7 | Imaj7','Imaj7 | Imaj7 | ii7 | V7','viiø | III7 | vi7 | VI7','iii7 | bIIImaj7 | ii7 | V7',
+    '[p]ii7 | V7 | V7 | V7','[c]Imaj7 | VI7 | ii7 | V7','[b]iii7 | VI7 | ii7 | V7','[v]Imaj7 | vi7 | ii7 | V7','[i]Imaj7 | IVmaj7 | Imaj7 | IVmaj7'],
+   m:['iiø | V7 | i7 | i7','i7 | iv7 | VII7 | IIImaj7','i7 | VImaj7 | iiø | V7','iv7 | VII7 | IIImaj7 | VImaj7','iiø V7 | i7 | iiø V7 | i7','i7 | i7 | iv7 | iv7','i7 | VII7 | VImaj7 | V7','iiø | V7 | i7 | iv7','i7 | iv7 | iiø | V7','i7 | VImaj7 | iv7 | V7','iiø V7 | i7 i7/5 | iv7 | VII7','VImaj7 | iiø | V7 | i7','i7 | bIImaj7 | i7 | V7','[p]iiø | V7 | V7 | V7','[c]VImaj7 | VII7 | i7 | i7','[b]iv7 | VII7 | IIImaj7 | VImaj7','[v]i7 | i7 | iv7 | iv7','[i]i7 | VImaj7 | i7 | VImaj7']},
+  bossa:{
+   M:['Imaj7 | II7 | ii7 | V7','ii7 | V7 | Imaj7 | Imaj7','Imaj7 | vi7 | ii7 | V7','IVmaj7 | iv7 | iii7 | VI7','Imaj7 | Imaj7 | ii7 | V7','ii7 | V7 | iii7 | VI7','Imaj7 | iii7 | VI7 | ii7','Imaj7 | bIIImaj7 | IVmaj7 | V7','Imaj7 | VII7 | vi7 | VI7','Imaj7 | #ivø | iii7 | VI7','ii7 | V7 | Imaj7 | VI7','IVmaj7 | #ivø | iii7 | VI7','Imaj7 | iii7 | IVmaj7 | #ivø','Imaj7 | IVmaj7 | iii7 | vi7','iii7 | VI7 | ii7 | V7','ii7 | bII7 | Imaj7 | Imaj7','Imaj7 | I7 | IVmaj7 | iv7','Imaj7 | VI7 | ii7 | V7','ii7 | V7 | vi7 | II7','Imaj7 | bVIImaj7 | IVmaj7 | Imaj7','Imaj7 vi7 | ii7 V7 | Imaj7 vi7 | ii7 V7','vi7 | ii7 | V7 | Imaj7','Imaj7 | ii7 | iii7 | IVmaj7','IVmaj7 | V7 | iii7 | vi7',
+    '[c]Imaj7 | II7 | ii7 | V7','[p]ii7 | V7 | V7 | V7','[b]iii7 | VI7 | ii7 | V7','[v]Imaj7 | vi7 | ii7 | V7','[i]Imaj7 | Imaj7 | IVmaj7 | IVmaj7'],
+   m:['i7 | iv7 | V7 | i7','iiø V7 | i7 | iv7 | V7','i7 | VImaj7 | iiø | V7','i7 | iv7 | VII7 | IIImaj7','iiø | V7 | i7 | i7','i7 | i7 | iv7 | V7','i7 | VII7 | VImaj7 | V7','i7 | iiø | V7 | i7','i7 | bIImaj7 | iiø | V7','[c]VImaj7 | iiø | V7 | i7','[p]iiø | V7 | V7 | V7','[b]iv7 | VII7 | IIImaj7 | VImaj7','[v]i7 | i7 | iv7 | V7','[i]i7 | iv7 | i7 | iv7']},
+  reggae:{
+   M:['I | IV | I | V','I | V | vi | IV','ii | I | ii | I','I | IV | V | IV','I | vi | IV | V','I | IV | I | IV','I | V | IV | I','I | IV | V | V','vi | ii | V | I','I | bVII | IV | I','I | I | IV | V','IV | I | IV | V','ii | V | I | I','I | iii | IV | V','I | V | I | IV','vi | IV | I | V','I | vi | ii | V','I | I | IV | IV','[c]I | V | vi | IV','[p]IV | IV | V | V','[b]vi | IV | V | V','[v]I | I | I | V','[i]I | I | IV | IV'],
+   m:['i | iv | i | iv','i | VII | i | VII','i | VI | VII | i','i | iv | v | i','i | VII | VI | VII','i | i | iv | iv','i | v | iv | i','i | III | VII | i','i | iv | VII | i','[c]VI | VII | i | i','[p]iv | v | V | V','[b]iv | v | VI | V','[v]i | i | i | VII','[i]i | i | iv | iv']},
+  folk:{
+   M:['I | IV | I | V','I | V | IV | I','I | IV | V | I','vi | IV | I | V','I | I/3 | IV | V','I | IV | I/3 | V','IV | I | V | I','I | V | vi | IV','I | vi | IV | V','I | IV | ii | V','I | iii | IV | V','I | V | I | IV','I | I | IV | V','I | IV | I | I','I | vi | ii | V','I | II7 | V | I','I | IV | V7 | I','I | V/7 | vi | IV','vi | V | IV | I','I | bVII | IV | I','IV | I | IV | V','I | iii | vi | IV','I | V | IV | V','I | ii | V | I','I I/3 | IV I/5 | vi V | I',
+    '[c]I | V | IV | I','[c]IV | I | V | I','[p]IV | V | V | V','[b]vi | IV | V | V','[v]I | IV | I | V','[v]I | I | IV | V','[i]I | IV | I | I'],
+   m:['i | VII | VI | VII','i | III | VII | i','i | iv | i | VII','i | VI | VII | i','i | VII | VI | V','i | iv | v | i','VI | VII | i | i','i | III | iv | VII','i | v | VI | VII','i | VI | III | VII','[c]VI | VII | i | i','[p]iv | v | V | V','[b]iv | VII | III | VI','[v]i | i | VII | VII','[i]i | i | iv | iv']},
+  cinematic:{
+   M:['I | bVI | IV | I','I | III | IV | iv','I | bVI | bVII | I','I | V/7 | vi | III','IV | iv | I | I','I | iii | IV | iv','I | bVII | IV | I','I | bIII | bVI | bVII','I | V | bVII | IV','I | iv | I | iv','vi | IV | I | V','I | bVI | I | bVII','I | III | vi | IV','IV | iv | I/5 | I','I | vi | bVI | bVII','I | bVII | bVI | V','bVI | bVII | I | I','I | V/7 | vi | IV','I | II | IV | iv','I | bIII | IV | iv','I | iii | bIII | IV','I | IV | bVI | bVII','I | I | bVI | bVII','vi | bVI | I | V',
+    '[c]I | bVI | bVII | I','[c]IV | iv | I | I','[p]bVI | bVII | V | V','[b]bVI | bVII | I | I','[b]iv | bVI | bVII | V','[v]I | I | IV | iv','[i]I | I | bVI | bVI','[i]I | IV | I | iv'],
+   m:['i | VI | III | VII','i | VI | iv | V','i | III | VII | IV','i | bII | i | V','i | iv | i | V7','i | VI | VII | i','i | III | iv | VI','i | VII | VI | VII','i | VI | VII | III','i | VII | VI | V','VI | VII | i | i','i | iv | VI | VII','i | v | VI | III','i | VI | i | VII','i | iv | bII | V','[c]VI | VII | i | i','[p]VI | VII | V | V','[b]iv | VI | V | V','[v]i | i | VI | VI','[i]i | i | VII | VII','[i]i | VI | i | VI']},
+  classical:{
+   M:['I | IV | V7 | I','I | vi | ii | V7','I | ii | V7 | I','I | IV | I/5 V7 | I','vi | ii | V7 | I','I | V/7 | I/3 | IV','I | IV | ii | V7','I | V | vi | I/3','I | IV | V | vi','I | vi | IV | V7','I | ii | iii | IV','I | V/7 | vi | iii','IV | V | vi | iii','I | IV/6 | V | I','I I/3 | IV I/5 | vi ii | V7 I','I | iii | IV | V7','I | VI7 | ii | V7','I | V7/4 | I/3 | vi','I | I/3 | ii | V7','I | V | I | IV','I | IV | I | V7','vi | IV | ii | V7','I | iii | vi | ii','IV | V7 | vi | I','I | ii/3 | V7 | I',
+    '[c]I | IV | V7 | I','[p]ii | ii | V7 | V7','[b]vi | ii | V7 | iii','[v]I | I/3 | IV | V','[v]I | IV | I | V7','[i]I | I | IV | I','[i]I | IV | I/5 | V7'],
+   m:['i | iv | V7 | i','i | VI | iiø | V7','i | iv | i/5 V7 | i','iv | V7 | i | VI','i | VI | iv | V7','i | iiø | V7 | i','i | III | iv | V7','i | VII | VI | V7','i | iv | V7 | VI','iiø | V7 | i | i','i | V/7 | i/3 | iv','i | iv | VII | III','VI | iiø | V7 | i','[c]i | iv | V7 | i','[p]iiø | iiø | V7 | V7','[b]VI | iv | V7 | III','[v]i | i/3 | iv | V7','[i]i | iv | i | V7']}
+  };
+  /* merge GX into the genres: a duplicate keeps its place (two tags are joined), the rest is added */
+  const TAGRE=/^\[([ivpcb]+)\]/;
+  GENRES.forEach(function(g){const x=GX[g.id];if(!x)return;
+    ['M','m'].forEach(function(mode){const L=g[mode]||(g[mode]=[]);
+      (x[mode]||[]).forEach(function(sx){const tm=TAGRE.exec(sx), pat=tm?sx.slice(tm[0].length):sx;
+        const i=L.map(function(q){return q.replace(TAGRE,'');}).indexOf(pat);
+        if(i<0){L.push(sx);return;}
+        const em=TAGRE.exec(L[i]);if(em&&tm){const u=em[1]+tm[1].split('').filter(function(c){return em[1].indexOf(c)<0;}).join('');L[i]='['+u+']'+pat;}});});
+    if(g.id==='hits')delete g.pool;});
+  /* a usual tempo range for each genre, used by Everything in Random */
+  const GBPM={pop:[90,124],hits:[84,130],kpop:[98,130],kballad:[62,82],citypop:[100,122],rock:[104,150],punk:[150,190],metal:[112,190],blues:[64,112],rnb:[64,92],neosoul:[66,96],gospel:[70,120],funk:[96,122],hiphop:[78,98],lofi:[64,88],trap:[130,160],house:[120,130],trance:[128,140],futurebass:[130,160],latin:[88,104],afro:[96,118],jazz:[100,180],bossa:[110,140],reggae:[68,92],folk:[82,124],cinematic:[62,110],classical:[64,120]};
+  GENRES.forEach(function(g){if(GBPM[g.id])g.bpm=GBPM[g.id];});
+  const ROLE_TAG={Intro:'i',Outro:'i',Verse:'v',Pre:'p',Chorus:'c',Bridge:'b'};
+  /* with a role: the patterns tagged for it (mostly) plus the untagged ones */
+  function rolePats(list,role,rnd){
+    const t=ROLE_TAG[role];if(!t)return list;
+    const own=list.filter(function(q){const m=TAGRE.exec(q);return m&&m[1].indexOf(t)>=0;});
+    const any=list.filter(function(q){return !TAGRE.test(q);});
+    if(own.length>=3&&rnd()<0.7)return own;
+    return own.concat(any);
+  }
   /* a Roman numeral token -> {r: root in semitones above the tonic, q: quality, b: bass scale degree (1-7) or 0}.
      Numerals count on the major scale (major patterns) or the natural minor (minor patterns); upper case = major,
      lower = minor; 7 = dominant 7th (upper) or m7 (lower), maj7, ø = half-diminished, o = diminished, o7 = dim7. */
@@ -2288,9 +2417,9 @@ const Core=(function(){
     else if(o.q==='o'||o.q==='ø')qi=2;else if(o.q==='maj7')qi=3;else qi=4;
     return xcode(o.r,qi,sev,bd);
   }
-  /* variations on a progression (bars of chord objects), at most two, each at its genre's rate */
+  /* a light variation on a progression (bars of chord objects): at most one, at a fraction of the genre's rate */
   function gVary(bars,G,mode,scale,rnd,startTonic){
-    const S=SCALES[scale];let n=0;const cap=2;
+    const S=SCALES[scale];let n=0;const cap=1;
     const one=function(b){return bars[b].length===1;};
     const ops={
       sec:function(){const c=[];for(let i=1;i<bars.length;i++){const t=bars[i][0];if(t.r!==0&&(t.q==='M'||t.q==='m'||t.q==='m7'||t.q==='maj7')&&one(i-1)&&bars[i-1][0].r!==(t.r+7)%12)c.push(i);}
@@ -2320,20 +2449,20 @@ const Core=(function(){
         bars[L]=mode==='M'?[{r:2,q:'m7',b:0},{r:7,q:'7',b:0}]:[{r:2,q:'ø',b:0},{r:7,q:'7',b:0}];return true;}
     };
     const order=Object.keys(ops).sort(function(){return rnd()-0.5;});
-    order.forEach(function(k){if(n<cap&&G.s[k]&&rnd()<G.s[k]&&ops[k]())n++;});
+    order.forEach(function(k){if(n<cap&&G.s[k]&&rnd()<G.s[k]*0.4&&ops[k]())n++;});
     return bars;
   }
   /* p: the project (key, scale, bars, meter, 7th switch); gid: genre id ('' = any); last: the previous result's sig.
      Returns {genre, chords (one per beat), names, sig}, or the classic pool's result for 'hits'. */
-  function genreChords(p,rnd,gid,last){
+  function genreChords(p,rnd,gid,last,role){
     let G=GENRE_BY[gid];
     if(!G)G=GENRES[Math.floor(rnd()*GENRES.length)];
     const mode=p.scale==='major'?'M':'m';
     if(G.pool||!(G[mode]&&G[mode].length)){const r=randomChords(p,rnd,typeof last==='number'?last:-1);return {genre:G.id,chords:r.chords,names:r.names,sig:r.i};}
-    const pats=G[mode];let pi=Math.floor(rnd()*pats.length), out=null, tries=0;
+    const pats=rolePats(G[mode],role,rnd);let pi=Math.floor(rnd()*pats.length), out=null, tries=0;
     while(tries++<6){
       const pat=pats[pi];
-      const make=function(){return pat.split('|').map(function(bar){return bar.trim().split(/\s+/).map(function(t){return gTok(t,mode);});});};
+      const make=function(){return pat.replace(TAGRE,'').split('|').map(function(bar){return bar.trim().split(/\s+/).map(function(t){return gTok(t,mode);});});};
       const A=gVary(make(),G,mode,p.scale,rnd,make()[0][0].r===0);
       const sig=G.id+':'+JSON.stringify(A);
       if(sig!==last||tries>=6){out={A:A,make:make,sig:sig};break;}
@@ -3140,7 +3269,8 @@ const Core=(function(){
   }
   /* ---- song form ---- */
   const SEC_IDS='ABCDEFGH', ROLES=['','Intro','Verse','Pre','Chorus','Bridge','Outro'];
-  const SECF=['bars','chords','comp','inst','voic','inv','color','bpat','bkind','strum','lay','swing','swu','loose','drum','dpat','dkit','kofs','tempo','str','srng'];
+  /* drum on/off is not here: one switch for the whole song (MML Note); the pattern and kit stay per section */
+  const SECF=['bars','chords','comp','inst','voic','inv','color','bpat','bkind','strum','lay','swing','swu','loose','dpat','dkit','kofs','tempo','str','srng'];
   function copySec(src,dst){SECF.forEach(function(f){dst[f]=f==='chords'?src.chords.slice():src[f];});return dst;}
   function curId(p){return p.form[p.slot];}
   function secOf(p,id){for(let i=0;i<p.secs.length;i++)if(p.secs[i].id===id)return p.secs[i];return null;}
@@ -4094,6 +4224,7 @@ function headStep(){
   return h;
 }
 function startPlay(){
+  pvStop();
   const ctx=Aud.ensure(); if(!ctx){toast('Sound is unavailable on this device.');return;}
   if(cal.on)calStop();
   if(window.__dStop)window.__dStop();
@@ -4804,7 +4935,7 @@ function doRandom(mode){
   if(doC&&P.form.length===1&&!P.tracks[0].length){const q=Math.random(), mw=G?G.mw:0.3, hw=G?G.hw:0.5;
     const sc=q>=mw?'major':Math.random()<hw?'harm':'minor';if(sc!==P.scale)lastRand=-1;P.scale=sc;P.key=sc==='major'?0:9;
     scTag=(sc==='major'?'C major':sc==='minor'?'A minor':'A harm. minor')+' · ';}
-  if(doC){const r=Core.genreChords(P,Math.random,G?G.id:'',lastRand);
+  if(doC){const r=Core.genreChords(P,Math.random,G?G.id:'',lastRand,((Core.secOf(P,Core.curId(P))||{}).role)||'');
     lastRand=r.sig;P.chords=r.chords;P.sample=false;said.push(scTag+r.names);}
   /* the accompaniment style: from the genre's styles (or any style that fits the meter); Color stays as it is */
   if(doS){
@@ -4827,6 +4958,9 @@ function doRandom(mode){
     else{const ty=Core.dtypeOf(U.dpat);dps=Core.DPATS.filter(function(d){return ['custom','blast','metal'].indexOf(d[0])<0&&d[0]!==U.dpat&&(mode!=='rhythm'||U.dpat==='custom'||d[3]===ty);});}
     const dpk=pick(dps);
     if(dpk){if(mode!=='rhythm'||G)P.dkit=null;setDrums(U.drum,dpk[0]);const ds=$('#dPat');if(ds)ds.value=dpk[0];said.push(dpk[1]+(U.drum?'':' (drums off)'));}}
+  /* Everything also sets a tempo in the genre's usual range (a slot with its own tempo gets it there) */
+  if(mode==='all'&&G&&G.bpm){const b=G.bpm[0]+Math.floor(Math.random()*(G.bpm[1]-G.bpm[0]+1));
+    if(P.tempo)P.tempo=b;else P.bpm=b;said.push(b+' BPM');}
   if(G)said.unshift(G.name);
   pushUndo(s);renderAll();
   toast('Random: '+said.join(' · '));
@@ -5097,7 +5231,7 @@ $('#contModes').addEventListener('click',function(e){const b=e.target.closest('b
   contMake();contRender();contRedraw();});
 $('#contMore').addEventListener('click',function(){if(!CONT)return;CONT.v++;contMake();contRender();contRedraw();});
 $('#contX').addEventListener('click',function(){contClose();});
-$('#contPlay').addEventListener('click',function(){if(!CONT)return;const s0=(CONT.a-CONT.len)/240, n=2*CONT.len/240;
+$('#contPlay').addEventListener('click',function(){if(!CONT)return;pvGlow(this);const s0=(CONT.a-CONT.len)/240, n=2*CONT.len/240;
   pvPlay(n,function(s){return Core.songAt(P,s0+s);},CONT.notes.map(function(x){return {s:x.s-(CONT.a-CONT.len),l:x.l,p:x.p};}),s0);});
 $('#contOk').addEventListener('click',function(){if(!CONT)return;const c=CONT;
   edit(function(){P.mel=Core.melPaste(P.mel,c.notes,0);});
@@ -7278,7 +7412,7 @@ function setSlotSec(id){
 }
 function setRole(role){edit(function(){Core.storeCur(P);Core.secOf(P,Core.curId(P)).role=role;});openSlotMenu();}
 /* ---- dialogs ---- */
-function closeForm(){$('#formDlg').hidden=true;}
+function closeForm(){$('#formDlg').hidden=true;if(pvT){pvStop();Aud.stopAll();}}
 $('#formClose').addEventListener('click',closeForm);
 /* the tap that opened the dialog can arrive as a click on its backdrop right after; ignore that one */
 let formOpenAt=0;
@@ -7340,27 +7474,45 @@ function nxView(c){
   const prev=Core.secView(P,P.form[P.slot]), v=Object.assign({},P);
   Core.copySec(prev,v);
   if(c.comp!==prev.comp)Core.applyStyle(v,c.comp);
-  v.chords=c.chords.slice();v.bars=c.bars;v.drum=c.drum;v.dpat=c.dpat;v.kofs=c.kofs;v.key=(P.key+c.kofs+12)%12;v.bpm=v.tempo||P.bpm;
+  v.chords=c.chords.slice();v.bars=c.bars;v.drum=P.drum;v.dpat=c.dpat;v.kofs=c.kofs;v.key=(P.key+c.kofs+12)%12;v.bpm=v.tempo||P.bpm;
   v._next=null;v._prevComp=null;v._nextComp=null;
   return v;
 }
 /* play something short without the transport: steps of 8th notes; at(s) gives {view,local} or null; mel: extra notes {s,l,p} in ticks from the start */
-function pvPlay(n,at,mel,from){
+let pvT=0;
+function pvGlow(b){if(!b)return;b.classList.remove('glow');void b.offsetWidth;b.classList.add('glow');}
+let pvUi=[], pvOn=null;
+function pvStop(){if(pvT){clearInterval(pvT);pvT=0;}pvUi.forEach(clearTimeout);pvUi=[];if(pvOn){const f=pvOn;pvOn=null;f(-1);}}
+function pvPlay(n,at,mel,from,onStep){
   if(playing)stopPlay();
+  pvStop();
   const ctx=Aud.ensure();if(!ctx){toast('Sound is unavailable on this device.');return;}
   Aud.stopAll();
   /* each step at its own tempo (a section's, or the song's map) */
-  const ts=[ctx.currentTime+0.08], sp=[];
+  const ts=[ctx.currentTime+0.12], sp=[];
   for(let s=0;s<=n;s++){const a=at(s), b=a&&a.view.bpm?a.view.bpm:P.bpm;sp.push(60/b);ts.push(ts[s]+30/b);}
-  const t0=ts[0];
-  for(let s=0;s<n;s++){
-    const a=at(s), t=ts[s], spb=sp[s];if(!a)continue;
-    const dp=Core.secDrums(a.view,null);
-    Core.eventsAt(a.view,a.local,dp).forEach(function(e){Aud.note(e.k,e.midi,e.vel,t+(e.off||0)*spb,e.dur*spb,e.vel);});
-    if(dp)Core.drumsAt(a.view,a.local,dp).forEach(function(d){Aud.drum(d.n,d.vel,t+d.off*spb,d.vel,d.nf);});
-    if(from!=null)Core.melAt(P,from+s).forEach(function(e){Aud.note('m',e.midi,e.vel,t+e.off*spb,e.dur*spb,e.vel);});
-  }
-  (mel||[]).forEach(function(x){const k=Math.min(n-1,Math.floor(x.s/240));if(k<0)return;Aud.note('m',x.p,96,ts[k]+(x.s-k*240)/480*sp[k],x.l/480*sp[k]*0.98,96);});
+  pvOn=onStep||null;
+  const ui=function(k,t){if(!onStep)return;pvUi.push(setTimeout(function(){if(pvOn===onStep)onStep(k);},Math.max(0,(t-ctx.currentTime)*1000)));};
+  const ml=(mel||[]).map(function(x){const k=Math.min(n-1,Math.floor(x.s/240));return {k:k,x:x};}).filter(function(o){return o.k>=0;});
+  /* scheduled a little ahead as it plays, like Play: all at once would pass the voice limit and cut the start */
+  let s=0;
+  const tick=function(){
+    const lim=ctx.currentTime+0.35;
+    while(s<n&&ts[s]<lim){
+      const a=at(s), t=ts[s], spb=sp[s];
+      ui(s,t);
+      if(a){
+        const dp=Core.secDrums(a.view,null);
+        Core.eventsAt(a.view,a.local,dp).forEach(function(e){Aud.note(e.k,e.midi,e.vel,t+(e.off||0)*spb,e.dur*spb,e.vel);});
+        if(dp)Core.drumsAt(a.view,a.local,dp).forEach(function(d){Aud.drum(d.n,d.vel,t+d.off*spb,d.vel,d.nf);});
+        if(from!=null)Core.melAt(P,from+s).forEach(function(e){Aud.note('m',e.midi,e.vel,t+e.off*spb,e.dur*spb,e.vel);});
+      }
+      ml.forEach(function(o){if(o.k===s){const x=o.x;Aud.note('m',x.p,96,ts[s]+(x.s-s*240)/480*sp[s],x.l/480*sp[s]*0.98,96);}});
+      s++;
+    }
+    if(s>=n){clearInterval(pvT);pvT=0;ui(-1,ts[n]);}
+  };
+  tick();pvT=setInterval(tick,40);
 }
 function openNext(role){
   const cur=Core.secOf(P,Core.curId(P));
@@ -7378,12 +7530,13 @@ function openNext(role){
   const k=(P.key+c0.kofs+12)%12;
   cands.forEach(function(c,i){
     const box=document.createElement('div');box.className='nxc'+(NX.pick===i?' on':'');box.setAttribute('role','button');box.tabIndex=0;
-    let ch='', last=null, nn=0;
-    for(let j=0;j<c.chords.length&&nn<8;j++){const x=c.chords[j];if(x===last)continue;last=x;nn++;
+    let ch='', last=null, nn=0;const jm=[];
+    for(let j=0;j<c.chords.length;j++){const x=c.chords[j];if(x!==last){last=x;nn++;}jm.push(nn<=8?nn-1:-1);if(x===c.chords[j-1]&&j>0||nn>8)continue;
       const inf=Core.chordInfo(x,k,P.scale);ch+='<span class="nxch'+(Core.isX(x)?' x':'')+'"><b>'+labelHtml(inf)+'</b><small>'+inf.name+'</small></span>';}
     box.innerHTML='<div class="nxh"><b>Idea '+(i+1)+'</b><span class="sp"></span><button type="button" class="pill nxl">▶ Listen</button></div><div class="nxcs">'+ch+'</div><div class="nxt">'+c.tags.map(function(t){return '<span>'+t+'</span>';}).join('')+'</div>';
     box.addEventListener('click',function(e){
-      if(e.target.closest('.nxl')){const v=nxView(c), n=c.bars*Core.meter(P).bar/240;pvPlay(n,function(s){return {view:v,local:s};});}
+      if(e.target.closest('.nxl')){pvGlow(e.target.closest('.nxl'));const v=nxView(c), n=c.bars*Core.meter(P).bar/240, chips=box.querySelectorAll('.nxch');let on=null;
+        pvPlay(n,function(s){return {view:v,local:s};},null,null,function(s){const k=s<0?-1:jm[Math.min(jm.length-1,Math.floor(s*jm.length/n))], el=k>=0?chips[k]:null;if(el===on)return;if(on)on.classList.remove('now');on=el;if(el)el.classList.add('now');});}
       if(NX.pick!==i){NX.pick=i;Array.prototype.forEach.call(body.querySelectorAll('.nxc'),function(el,j){el.classList.toggle('on',j===i);});}
     });
     body.appendChild(box);
@@ -7400,7 +7553,7 @@ function openNext(role){
 function addNext(c){
   const id=freeId();if(!id){toast('Up to 8 sections (A to H). Use one again instead.');return;}
   if(!fitOr(c.bars))return;
-  if(playing)stopPlay();Aud.stopAll();
+  if(playing)stopPlay();pvStop();Aud.stopAll();
   edit(function(){
     Core.storeCur(P);
     const v=nxView(c), x=Core.copySec(v,{});x.id=id;x.role=c.role;
